@@ -1,26 +1,43 @@
-from playwright.sync_api import sync_playwright
-from automation import run_automation
 import threading
+from automation import run_automation
 import ui
+import config
+from multi_browser import run_multi_browser
+from excel_reader import read_excel
+
+cfg = config.load_config()
+
+ui.username.insert(0, cfg.get("username", ""))
+ui.password.insert(0, cfg.get("password", ""))
+ui.donvi.insert(0, cfg.get("donvi", ""))
+ui.threads.insert(0, cfg.get("threads", ""))
+ui.scale.insert(0, cfg.get("scale", ""))
 
 def start_run():
-    threading.Thread(target = run_XuatHoaDon).start()
+    def runner():
+        total_threads = int(ui.threads.get() or 1)
 
-def run_XuatHoaDon():
-    playwright = sync_playwright().start()
+        username = ui.username.get()
+        excel_file = ui.excelPath.get()
+        data = read_excel(excel_file)
+        password = ui.password.get()
+        donvi = ui.donvi.get()
+        scale = ui.scale.get()
 
-    browser = playwright.chromium.launch(headless=False)
-    context = browser.new_context()
-    page = context.new_page()
+        config.save_config(username, password, donvi, total_threads, scale)
 
-    username_value = ui.username.get()
-    password_value = ui.password.get()
+        run_multi_browser(
+            total_threads,
+            run_automation,
+            username,
+            password,
+            donvi,
+            scale
+        )
 
-    run_automation(page, username_value, password_value)
+    threading.Thread(target=runner, daemon=True).start()
 
-    page.pause()
 
-ui.btn_XuatHoaDon.config(command=start_run)
+ui.btn_Nhap_TNDS.config(command=start_run)
 
 ui.giaoDien.mainloop()
-
