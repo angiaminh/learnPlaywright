@@ -1,0 +1,18 @@
+Có test-id không?
+Có id không?
+Có attribute ổn định không?
+Có thể chain không?
+Không còn cách → XPath
+
+page.get_by_role("button", name="ĐĂNG NHẬP")
+page.get_by_label("Mật khẩu")
+page.get_by_placeholder("Nhập email")
+page.get_by_text("Đăng nhập")
+page.get_by_alt_text("avatar")
+page.get_by_title("Close")
+page.get_by_test_id("login-button")
+page.locator("#password") - ID
+page.locator(".btn-login") - Class
+page.locator('input[type="password"]') - Attribute
+page.locator('//input[@type="password"]') - Xpath
+
